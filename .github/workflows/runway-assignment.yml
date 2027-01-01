@@ -1,0 +1,25 @@
+#
+
+name: Forward Runway issue trigger
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  id-token: write
+
+jobs:
+  forward:
+    # Call the reusable workflow on every issues.labeled event so unrelated
+    # labels are recorded as Ignored in the Actions step summary without
+    # joining Tailscale or requesting a Runway OIDC token.
+    uses: r4Stack/runway-kit/.github/workflows/issue-labeled.yml@8d58bca5381402eb67ab6e842d74398d2795fc77
+    with:
+      trigger_label: ${{ vars.RUNWAY_TRIGGER_LABEL }}
+      receiver_url: ${{ vars.RUNWAY_RECEIVER_URL }}
+      receiver_audience: ${{ vars.RUNWAY_RECEIVER_AUDIENCE }}
+      tailscale_audience: ${{ vars.RUNWAY_TAILSCALE_AUDIENCE }}
+      tailscale_tags: ${{ vars.RUNWAY_TAILSCALE_TAGS }}
+    secrets:
+      ts_oauth_client_id: ${{ secrets.RUNWAY_TS_OAUTH_CLIENT_ID }}
